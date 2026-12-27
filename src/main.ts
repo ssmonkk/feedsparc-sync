@@ -1,8 +1,8 @@
 import { Notice, Plugin } from "obsidian";
 import { VaultNoteRepository } from "./vault-repository";
 import { SyncEngine } from "./sync";
-import { parsePersistedData, FeedSparcSettingTab, type PersistedData } from "./settings";
-import { DEFAULT_SETTINGS } from "./settings";
+import { DEFAULT_SETTINGS, parsePersistedData, type PersistedData } from "./persisted";
+import { FeedSparcSettingTab } from "./settings";
 
 export default class FeedSparcPlugin extends Plugin {
   private data: PersistedData = {

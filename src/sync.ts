@@ -1,7 +1,7 @@
 import { describeError, PENDING_LIMIT, FeedSparcApi } from "./api";
 import type { PendingItem, PendingResponse } from "./model";
 import { NoteUpserter, type NoteRepository, type SourceMap } from "./notes";
-import type { FeedSparcSettings } from "./settings";
+import type { FeedSparcSettings } from "./persisted";
 import {
   assembleNote,
   buildTemplateSource,

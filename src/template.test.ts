@@ -156,6 +156,19 @@ describe("renderFrontmatter", () => {
   });
 });
 
+describe("frontmatter and Templater", () => {
+  it("never writes a Templater tag from any article field", () => {
+    const tag = '<%* require("child_process") %>';
+    const source = buildTemplateSource({ ...baseItem, title: tag, feedTitle: tag, url: tag, summary: tag, tags: [tag] });
+    const rendered = renderFrontmatter(
+      "title: {{title}}\nfeed: {{feedTitle}}\nurl: {{url}}\nsummary: {{summary}}\ntags: {{tags}}",
+      source,
+    );
+    expect(rendered).not.toContain("<%");
+    expect(rendered).toContain("title: \"&lt;%*");
+  });
+});
+
 describe("renderBody", () => {
   it("joins tags with commas, unlike the filename layer", () => {
     const source = buildTemplateSource(baseItem);
@@ -175,6 +188,16 @@ describe("renderBody", () => {
   it("escapes a code fence so DataviewJS cannot execute", () => {
     const source = buildTemplateSource({ ...baseItem, body: "```dataviewjs\n`$=1+1`\n```" });
     expect(renderBody("{{body}}", source)).toBe("\\`\\`\\`dataviewjs\n\\`$=1+1\\`\n\\`\\`\\`");
+  });
+
+  it("escapes a tilde fence, which Markdown treats like a backtick fence", () => {
+    const source = buildTemplateSource({ ...baseItem, body: "~~~dataviewjs\n1+1\n~~~" });
+    expect(renderBody("{{body}}", source)).toBe("\\~\\~\\~dataviewjs\n1+1\n\\~\\~\\~");
+  });
+
+  it("does not let a backslash in the article cancel an escape", () => {
+    const source = buildTemplateSource({ ...baseItem, body: "\\`$=1+1\\`" });
+    expect(renderBody("{{body}}", source)).toBe("\\\\\\`$=1+1\\\\\\`");
   });
 
   it("escapes image embeds and wikilinks via the leading bracket", () => {

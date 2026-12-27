@@ -70,18 +70,20 @@ const SOURCE_ID_LINE = /^source_id\s*:/;
  * fences and DataviewJS's `` `$= `` inline queries), and `[` (also breaks
  * `![...]` image embeds and `[[...]]` wikilinks, since CommonMark only treats
  * those specially when the leading `[` is unescaped).
+ *
+ * `~~~` opens a code fence just like backticks do. The backslash itself is
+ * escaped too: a feed's own `\` before one of these characters would otherwise
+ * cancel the escape added here.
  */
 function escapeMarkdown(value: string): string {
-  return value.replace(/[<>`[]/g, (char) => {
-    switch (char) {
+  return value.replace(/[\\<>`[]|~{3,}/g, (match) => {
+    switch (match) {
       case "<":
         return "&lt;";
       case ">":
         return "&gt;";
-      case "`":
-        return "\\`";
       default:
-        return "\\[";
+        return Array.from(match, (char) => `\\${char}`).join("");
     }
   });
 }
@@ -102,11 +104,13 @@ export function substitute(template: string, resolve: (name: string) => string |
 /**
  * Renders a string as a YAML double-quoted scalar. Always quoting is what keeps
  * a title like `Re: "quoted" / slashed: thing` from corrupting the note: colons,
- * quotes, newlines and leading indicator characters all become inert.
+ * quotes, newlines and leading indicator characters all become inert. Templater
+ * scans the whole file, frontmatter included, so its opening tag is neutralized
+ * here as well; an entity survives Obsidian rewriting the YAML, `\x3c` would not.
  */
 export function yamlQuote(value: string): string {
   let out = '"';
-  for (const char of value) {
+  for (const char of value.replace(/<%/g, "&lt;%")) {
     const code = char.codePointAt(0) ?? 0;
     if (char === "\\") out += "\\\\";
     else if (char === '"') out += '\\"';

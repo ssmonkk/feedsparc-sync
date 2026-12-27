@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
 import type { NoteRepository, SourceMap } from "./notes";
-import type { FeedSparcSettings } from "./settings";
+import type { FeedSparcSettings } from "./persisted";
 import type { PendingItem } from "./model";
 
 /**
